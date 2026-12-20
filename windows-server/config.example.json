@@ -1,0 +1,16 @@
+{
+  "server_name": "",
+  "host": "0.0.0.0",
+  "port": 8765,
+  "token": "",
+  "mdns_enabled": true,
+  "screen_stream_enabled": true,
+  "default_fps": 12,
+  "default_quality": 60,
+  "default_scale": 0.75,
+  "max_fps": 30,
+  "auth_max_attempts": 5,
+  "auth_window_seconds": 60,
+  "auth_block_seconds": 120,
+  "allow_power_actions": true
+}

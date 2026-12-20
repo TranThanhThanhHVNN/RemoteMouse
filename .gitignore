@@ -1,0 +1,22 @@
+# Windows Server secrets & runtime files
+windows-server/config.json
+windows-server/config.json.bak
+windows-server/config.json.tmp
+windows-server/remotemouse.log
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# iOS / Xcode generated files
+ios/RemoteMouse.xcodeproj/
+ios/build/
+ios/DerivedData/
+*.ipa
+*.xcarchive
+*.xcuserstate
+
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini

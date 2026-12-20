@@ -1,0 +1,88 @@
+name: Build Unsigned iOS IPA
+
+on:
+  push:
+    branches: ["main", "master"]
+    paths:
+      - "ios/**"
+      - ".github/workflows/build-ipa.yml"
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: "Bundle ID (đổi nếu cần ký lại bằng AltStore/Sideloadly)"
+        required: false
+        default: "com.remotemouse.app"
+      version:
+        description: "Phiên bản app (MARKETING_VERSION)"
+        required: false
+        default: "1.0.0"
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+          xcodebuild -version
+          sudo xcode-select -p
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: |
+          BUNDLE_ID="${{ inputs.bundle_id }}"
+          APP_VERSION="${{ inputs.version }}"
+          if [ -n "$BUNDLE_ID" ]; then
+            sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER: .*/PRODUCT_BUNDLE_IDENTIFIER: ${BUNDLE_ID}/" project.yml
+          fi
+          if [ -n "$APP_VERSION" ]; then
+            sed -i '' "s/MARKETING_VERSION: \".*\"/MARKETING_VERSION: \"${APP_VERSION}\"/" project.yml
+          fi
+          xcodegen generate
+
+      - name: Build unsigned Release app
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project RemoteMouse.xcodeproj \
+            -scheme RemoteMouse \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            ENABLE_BITCODE=NO \
+            clean build
+
+      - name: Package unsigned IPA
+        working-directory: ios
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/RemoteMouse.app"
+          test -d "$APP_PATH"
+          rm -rf build/Payload build/RemoteMouse-unsigned.ipa
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          cd build
+          zip -r -9 RemoteMouse-unsigned.ipa Payload
+          ls -lh RemoteMouse-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RemoteMouse-unsigned-ipa
+          path: ios/build/RemoteMouse-unsigned.ipa
+          retention-days: 30

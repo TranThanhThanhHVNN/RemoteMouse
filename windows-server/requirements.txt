@@ -1,0 +1,8 @@
+# RemoteMouse Windows 11 Server Dependencies
+# WebSocket + HTTP + Win32 Input chạy hoàn toàn bằng Python stdlib.
+# Các gói dưới đây bổ sung mDNS, stream màn hình tốc độ cao, QR code và System Tray:
+zeroconf>=0.132.2
+mss>=9.0.1
+Pillow>=10.0.0
+qrcode>=7.4.2
+pystray>=0.19.5
